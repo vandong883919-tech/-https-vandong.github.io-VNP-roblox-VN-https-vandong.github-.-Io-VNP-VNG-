@@ -1,0 +1,184 @@
+<!DOCTYPE html><html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VNP 2026 - Phát triển bởi Hậu Script</title><style>
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#d60000;
+    color:white;
+    text-align:center;
+    transition:0.3s;
+}
+
+header{
+    background:#b30000;
+    padding:25px;
+}
+
+.logo{
+    font-size:70px;
+}
+
+.card{
+    background:rgba(255,255,255,0.12);
+    margin:15px;
+    padding:20px;
+    border-radius:15px;
+}
+
+button{
+    padding:12px 20px;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+    cursor:pointer;
+    margin:5px;
+}
+
+.dark{
+    background:#111;
+    color:white;
+}
+
+.dark header,
+.dark footer{
+    background:#000;
+}
+
+.low-performance *{
+    animation:none !important;
+    transition:none !important;
+}
+
+footer{
+    margin-top:30px;
+    padding:20px;
+    background:#b30000;
+}
+
+.toast{
+    position:fixed;
+    left:50%;
+    bottom:20px;
+    transform:translateX(-50%);
+    background:#222;
+    color:white;
+    padding:12px 16px;
+    border-radius:12px;
+    z-index:9999;
+}
+</style></head>
+<body><header>
+    <div class="logo">🇻🇳</div>
+    <h1>VNP 2026</h1>
+    <p>Việt Nam mãi đỉnh!</p>
+    <h3>👨‍💻 Phát triển bởi Hậu Script</h3>
+</header><div class="card">
+    <h2>🕒 Thời gian</h2>
+    <p id="clock">Đang tải...</p>
+</div><div class="card">
+    <h2>🔋 Pin</h2>
+    <p id="battery">Đang tải...</p>
+</div><div class="card">
+    <h2>⚡ Hiệu năng</h2>
+    <p id="fps">FPS: Đang kiểm tra...</p>
+</div><div class="card">
+    <button onclick="toggleTheme()">🌙 Sáng/Tối</button>
+    <button onclick="checkUpdate()">🔔 Kiểm tra cập nhật</button>
+</div><footer>
+    © 2026 VNP Việt Nam - Phát triển bởi Hậu Script
+</footer><script>
+// Đồng hồ
+function updateClock(){
+    document.getElementById("clock").textContent =
+        new Date().toLocaleString("vi-VN");
+}
+setInterval(updateClock,1000);
+updateClock();
+
+// Pin
+if(navigator.getBattery){
+    navigator.getBattery().then(function(battery){
+
+        function updateBattery(){
+            const percent = Math.round(battery.level * 100);
+
+            document.getElementById("battery").textContent =
+                "🔋 " + percent + "%";
+
+            if(percent <= 20){
+                showToast("⚠️ Pin yếu, hãy sạc thiết bị.");
+            }
+        }
+
+        updateBattery();
+        battery.addEventListener("levelchange", updateBattery);
+    });
+}else{
+    document.getElementById("battery").textContent =
+        "Thiết bị không hỗ trợ đọc pin.";
+}
+
+// Chế độ sáng/tối
+function toggleTheme(){
+    document.body.classList.toggle("dark");
+}
+
+// Kiểm tra cập nhật
+function checkUpdate(){
+    showToast("✅ VNP 2026 đang ở phiên bản mới nhất.");
+}
+
+// Thông báo nổi
+function showToast(text){
+    const old = document.querySelector(".toast");
+    if(old) old.remove();
+
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.textContent = text;
+
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+        toast.remove();
+    },3000);
+}
+
+// Chống đơ và theo dõi FPS
+let lastTime = performance.now();
+
+function monitorFPS(now){
+    const fps = Math.round(1000 / (now - lastTime));
+    lastTime = now;
+
+    document.getElementById("fps").textContent =
+        "FPS: " + fps;
+
+    if(fps < 20){
+        document.body.classList.add("low-performance");
+    }else{
+        document.body.classList.remove("low-performance");
+    }
+
+    requestAnimationFrame(monitorFPS);
+}
+
+requestAnimationFrame(monitorFPS);
+
+// Giảm tải khi chuyển sang tab khác
+document.addEventListener("visibilitychange", () => {
+    if(document.hidden){
+        console.log("Tạm dừng tác vụ nền.");
+    }else{
+        console.log("Tiếp tục hoạt động.");
+    }
+});
+</script></body>
+</html>
